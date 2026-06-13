@@ -1,0 +1,57 @@
+# agent-evals
+
+> A small, opinionated eval harness for LLM tools. It separates **contract evals**
+> (deterministic, offline, key-free, CI-gated — "does my code's contract around the
+> model still hold?") from **quality evals** (non-deterministic, LLM-judged, run on
+> demand — "is the model's output good?"). ~500 lines, MIT, forkable. A pattern +
+> reference implementation, NOT a framework.
+
+This file is an agent-readable map of the repository (see https://llmstxt.org).
+For humans, start with the README. For the full rationale, read the EXPLAINER.
+
+## How it works in one paragraph
+
+A VCR intercepts `globalThis.fetch`, keyed by a canonical, redacted request hash
+(`METHOD pathname` + key-sorted JSON body, with caller-declared volatile fields
+masked). `record` makes the real provider call once and persists
+`{capturedAt, model, requestHash, response}` — never headers, never the API key.
+`replay` serves those fixtures as HTTP 200 with no network and no key (this is the
+CI gate). `live` passes through to the provider (catches model drift; off the gate).
+Assertions are declarative; the `llm_rubric` quality assertion is scored by an LLM
+judge that runs through the same VCR so it too is deterministic on replay.
+
+## Core modules
+
+- [src/recorder.ts](src/recorder.ts): the fetch-boundary VCR, `hashRequest`, `withRecorder`, `Redaction` type. Fail-closed: refuses non-2xx fixtures, refuses nesting, throws on bad mode.
+- [src/assertions.ts](src/assertions.ts): declarative assertion engine; dotted paths with `[*]` wildcards (`resolveValues`); negative assertions fail-closed on unresolved paths. `llm_rubric` is intentionally NOT evaluated here.
+- [src/judge.ts](src/judge.ts): the LLM-as-judge (`makeJudge`, `envJudge`); injectable `JudgeFn`; runs through the VCR.
+- [src/runner.ts](src/runner.ts): `runEvals` — executes cases serially, runs sync assertions + the async judge, aggregates by category.
+- [src/canonical.ts](src/canonical.ts): `stableJSON` — recursive key-sorted stringify for stable hashing.
+- [src/provider.ts](src/provider.ts): the one swappable provider call (`geminiGenerate`) over `fetch`; key travels as a header.
+- [src/report.ts](src/report.ts): text + JSON report formatting.
+- [src/run.ts](src/run.ts): the citty CLI (`--mode replay|record|live`, `--category`, `--json`).
+
+## Cases & example domain (replace with your own)
+
+- [src/cases/types.ts](src/cases/types.ts): `EvalCase`, `EvalResult`, `EvalRun`, `Category`.
+- [src/example/triage.ts](src/example/triage.ts): a toy support-ticket triage agent — `routeTicket` (deterministic) + `classifyTicket` (LLM tool).
+- [src/cases/example.cases.ts](src/cases/example.cases.ts): Layer 1 (deterministic) + Layer 2 (LLM contract + judged quality) cases.
+
+## Tests
+
+- [src/__tests__/recorder.test.ts](src/__tests__/recorder.test.ts): hash stability/redaction, fail-closed guarantees.
+- [src/__tests__/assertions.test.ts](src/__tests__/assertions.test.ts): path resolution, negative-assertion fail-closed, `llm_rubric` is not synchronous.
+- [src/__tests__/runner.test.ts](src/__tests__/runner.test.ts): pass/error/judge-threshold/fail-closed paths with an injected fake judge.
+
+## Run it
+
+- `pnpm install && pnpm eval` — replay mode, green offline, no API key.
+- `pnpm test` — unit tests + the replay gate.
+- `pnpm eval --mode record` — refresh fixtures (needs `GOOGLE_GENERATIVE_AI_API_KEY`).
+- `pnpm eval --mode live` — true model eval.
+
+## Docs
+
+- [README.md](README.md): human quickstart, the three modes, design decisions, prior art, non-goals.
+- [docs/EXPLAINER.md](docs/EXPLAINER.md): the detailed deep-dive — problem, thesis, architecture, data flow, every design call with its rationale, how to extend, FAQ.
+- [AGENTS.md](AGENTS.md): conventions and commands for coding agents working in this repo.

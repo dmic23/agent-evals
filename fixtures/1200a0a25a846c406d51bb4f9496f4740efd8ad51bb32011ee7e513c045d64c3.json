@@ -1,0 +1,35 @@
+{
+  "capturedAt": "2026-06-13T12:28:25.964Z",
+  "model": "gemini-2.5-flash",
+  "requestHash": "1200a0a25a846c406d51bb4f9496f4740efd8ad51bb32011ee7e513c045d64c3",
+  "response": {
+    "candidates": [
+      {
+        "content": {
+          "parts": [
+            {
+              "text": "{\"category\": \"Outage\", \"severity\": \"critical\", \"reasoning\": \"The checkout system is returning 500 errors for all users, indicating a complete service disruption with ongoing revenue impact and database resource exhaustion.\"}"
+            }
+          ],
+          "role": "model"
+        },
+        "finishReason": "STOP",
+        "index": 0
+      }
+    ],
+    "usageMetadata": {
+      "promptTokenCount": 115,
+      "candidatesTokenCount": 47,
+      "totalTokenCount": 162,
+      "promptTokensDetails": [
+        {
+          "modality": "TEXT",
+          "tokenCount": 115
+        }
+      ],
+      "serviceTier": "standard"
+    },
+    "modelVersion": "gemini-2.5-flash",
+    "responseId": "6Uwtat-EAaP9qtsP8LHvgA8"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "name": "agent-evals",
+  "version": "0.1.0",
+  "description": "A record/replay eval harness for LLM tools — separates deterministic contract regressions (CI-gated, offline, key-free) from model quality (live, LLM-judged).",
+  "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "llm",
+    "evals",
+    "eval-harness",
+    "record-replay",
+    "vcr",
+    "llm-as-judge",
+    "agents",
+    "ci"
+  ],
+  "scripts": {
+    "eval": "tsx src/run.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "citty": "^0.1.6",
+    "zod": "^3.24"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.5"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}

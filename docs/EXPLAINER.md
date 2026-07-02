@@ -179,9 +179,10 @@ Every one of these is a place a careful reviewer would push. Each is deliberate.
 - **Add cases.** A case is `{ id, category, description, target, assertions }`. Set
   `usesRecorder: true` if the target calls a provider. Replace the example domain
   entirely with your own tools.
-- **Wire CI.** Run `pnpm test` (or `pnpm eval`) on every push. It needs no secrets.
-  Run `--mode live` on a schedule (nightly/weekly) if you want drift detection,
-  where flakiness and token cost are acceptable.
+- **CI.** `.github/workflows/ci.yml` runs `pnpm typecheck`, `pnpm test` (unit tests
+  + the replay gate), `pnpm eval`, and the fixtures secret-grep on every push — all
+  key-free. Run `--mode live` on a schedule (nightly/weekly) if you want drift
+  detection, where flakiness and token cost are acceptable.
 
 ## 8. Prior art and honest scope
 

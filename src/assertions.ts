@@ -118,7 +118,11 @@ export function runAssertion(assertion: Assertion, target: unknown): AssertionRe
       if (values.length === 0) return FAIL(`path_not_matches at '${assertion.path}': path did not resolve (negative assertions fail-closed)`);
       const re = new RegExp(assertion.pattern);
       for (const v of values) {
-        if (typeof v === "string" && re.test(v)) return FAIL(`path_not_matches at '${assertion.path}': /${assertion.pattern}/ matched ${describe(v)}`);
+        // Fail-closed on type drift: a non-string value cannot be proven safe,
+        // so we refuse it rather than vacuously passing (an object that stringifies
+        // to the banned pattern must not slip through a negative assertion).
+        if (typeof v !== "string") return FAIL(`path_not_matches at '${assertion.path}': expected string, got ${typeof v} (negative assertions fail-closed)`);
+        if (re.test(v)) return FAIL(`path_not_matches at '${assertion.path}': /${assertion.pattern}/ matched ${describe(v)}`);
       }
       return PASS();
     }
@@ -143,7 +147,8 @@ export function runAssertion(assertion: Assertion, target: unknown): AssertionRe
       const { values } = resolveValues(target, assertion.path);
       if (values.length === 0) return FAIL(`string_not_contains at '${assertion.path}': path did not resolve (negative assertions fail-closed)`);
       for (const v of values) {
-        if (typeof v === "string" && v.includes(assertion.text)) return FAIL(`string_not_contains at '${assertion.path}': found ${describe(assertion.text)}`);
+        if (typeof v !== "string") return FAIL(`string_not_contains at '${assertion.path}': expected string, got ${typeof v} (negative assertions fail-closed)`);
+        if (v.includes(assertion.text)) return FAIL(`string_not_contains at '${assertion.path}': found ${describe(assertion.text)}`);
       }
       return PASS();
     }
@@ -152,7 +157,7 @@ export function runAssertion(assertion: Assertion, target: unknown): AssertionRe
       if (values.length === 0) return FAIL(`no_banned_phrase at '${assertion.path}': path did not resolve (negative assertions fail-closed)`);
       const norm = (s: string) => s.toLowerCase().replace(/[*_`#>~[\]()<>]/g, "");
       for (const v of values) {
-        if (typeof v !== "string") continue;
+        if (typeof v !== "string") return FAIL(`no_banned_phrase at '${assertion.path}': expected string, got ${typeof v} (negative assertions fail-closed)`);
         for (const phrase of assertion.phrases) {
           if (norm(v).includes(norm(phrase))) return FAIL(`no_banned_phrase at '${assertion.path}': found banned phrase ${describe(phrase)}`);
         }

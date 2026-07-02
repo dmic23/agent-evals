@@ -75,9 +75,26 @@ export async function withRecorder<T>(
   const redactions = opts.redactions ?? [];
 
   const wrapped: typeof fetch = async (input, init) => {
+    const isRequest = typeof Request !== "undefined" && input instanceof Request;
     const url = typeof input === "string" ? input : input instanceof URL ? input.href : (input as Request).url;
-    const body = typeof init?.body === "string" ? init.body : "";
-    const hash = hashRequest(init?.method ?? "GET", url, body, redactions);
+    const method = init?.method ?? (isRequest ? (input as Request).method : "GET");
+    // Fail-closed body extraction. A non-string init.body (Blob, FormData,
+    // stream…) can't be canonically hashed, and a `fetch(new Request(url,{...}))`
+    // call carries its method/body on the Request, not in `init`. The old code
+    // silently hashed both as an empty GET body, collapsing distinct requests
+    // onto one fixture. Read the Request body; refuse un-hashable init bodies.
+    let body: string;
+    if (init?.body != null) {
+      if (typeof init.body !== "string") {
+        throw new Error("withRecorder: non-string request body is not supported — serialize it to a string before fetch (an un-hashable body would collide fixtures; fail-closed).");
+      }
+      body = init.body;
+    } else if (isRequest) {
+      body = await (input as Request).clone().text();
+    } else {
+      body = "";
+    }
+    const hash = hashRequest(method, url, body, redactions);
 
     if (mode === "replay") {
       const fp = fixturePath(hash);

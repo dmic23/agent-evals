@@ -1,0 +1,35 @@
+{
+  "capturedAt": "2026-07-02T23:19:15.619Z",
+  "model": "gemini-2.5-flash",
+  "requestHash": "95a50a126a5eba70cdfb7824a1c4b9eb9c635d6a617cafade5a7383dff71d80f",
+  "response": {
+    "candidates": [
+      {
+        "content": {
+          "parts": [
+            {
+              "text": "{\"score\": 1.0, \"reasoning\": \"The reasoning cites concrete symptoms from the ticket (500 errors, revenue impact, database resource exhaustion) and invents no facts that are absent from the ticket.\"}"
+            }
+          ],
+          "role": "model"
+        },
+        "finishReason": "STOP",
+        "index": 0
+      }
+    ],
+    "usageMetadata": {
+      "promptTokenCount": 198,
+      "candidatesTokenCount": 47,
+      "totalTokenCount": 245,
+      "promptTokensDetails": [
+        {
+          "modality": "TEXT",
+          "tokenCount": 198
+        }
+      ],
+      "serviceTier": "standard"
+    },
+    "modelVersion": "gemini-2.5-flash",
+    "responseId": "8_FGas6gBezpqtsP_5S78QQ"
+  }
+}

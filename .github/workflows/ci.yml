@@ -1,0 +1,46 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: typecheck
+        run: pnpm typecheck
+
+      # Unit tests + the replay gate (runs the example cases from fixtures —
+      # offline, no API key). This is the whole point: the gate is green with
+      # no network access, so it can run on every push.
+      - name: test + replay gate
+        run: pnpm test
+
+      - name: eval (replay, offline)
+        run: pnpm eval
+
+      # Fail closed if any auth material ever lands in a committed fixture.
+      # Fixtures persist provenance + the response body only; this is the grep
+      # the docs promise.
+      - name: fixtures contain no secrets
+        run: |
+          if grep -rIiE '(x-goog-api-key|[Aa]uthorization|bearer |api[_-]?key|AIza[0-9A-Za-z_-]{30,})' fixtures/; then
+            echo "::error::potential secret found in fixtures/ — fixtures must persist provenance + response only"
+            exit 1
+          fi
+          echo "fixtures clean"

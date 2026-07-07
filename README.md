@@ -1,5 +1,7 @@
 # agent-evals
 
+[![ci](https://github.com/dmic23/agent-evals/actions/workflows/ci.yml/badge.svg)](https://github.com/dmic23/agent-evals/actions/workflows/ci.yml)
+
 A small, opinionated eval harness for LLM tools. It keeps two things that are
 usually conflated firmly apart:
 
